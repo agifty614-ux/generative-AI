@@ -1,0 +1,1013 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f8fa">
+  <title>MEDIFLOW — Care, connected</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #172d3a;
+      --muted: #748591;
+      --line: #e7edf0;
+      --canvas: #f5f8fa;
+      --white: #fff;
+      --teal: #087e83;
+      --teal-dark: #076a70;
+      --teal-light: #e7f5f3;
+      --navy: #183541;
+      --coral: #e58b71;
+      --shadow: 0 12px 35px rgba(27, 57, 70, .07);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; color: var(--ink); background: var(--canvas); }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 252px; flex: 0 0 252px; display: flex; flex-direction: column;
+      background: var(--navy); color: #e8f0f2; padding: 27px 16px 18px;
+    }
+    .brand { display: flex; gap: 11px; align-items: center; padding: 0 12px 32px; }
+    .brand-mark { width: 35px; height: 35px; display: grid; place-items: center; border-radius: 12px; background: #e5f6f1; color: var(--teal); font-weight: 900; font-size: 19px; }
+    .brand-name { font-size: 18px; font-weight: 800; letter-spacing: 1.4px; color: #fff; }
+    .brand-tag { color: #a9bdc3; font-size: 10px; letter-spacing: .8px; margin-top: 2px; }
+    .nav-label { color: #91aab1; font-size: 10px; text-transform: uppercase; letter-spacing: 1.3px; padding: 5px 13px 10px; }
+    .nav { display: grid; gap: 5px; }
+    .nav button { width: 100%; display: flex; align-items: center; gap: 13px; padding: 11px 13px; border: 0; border-radius: 9px; text-align: left; color: #bed0d4; background: transparent; font-size: 13px; transition: .15s ease; }
+    .nav button:hover, .nav button.active { background: #264955; color: #fff; }
+    .nav-icon { width: 19px; text-align: center; font-size: 16px; }
+    .sidebar-bottom { margin-top: auto; }
+    .help-card { border: 1px solid #3d5a63; border-radius: 12px; padding: 15px; margin: 0 4px 18px; background: rgba(255,255,255,.035); }
+    .help-card strong { display: block; font-size: 12px; margin-bottom: 6px; color: #fff; }
+    .help-card p { margin: 0; color: #b6c8cc; font-size: 11px; line-height: 1.6; }
+    .profile-mini { display: flex; align-items: center; gap: 10px; padding: 14px 9px 0; border-top: 1px solid #36515a; }
+    .avatar { width: 34px; height: 34px; flex: 0 0 34px; display: grid; place-items: center; border-radius: 50%; background: #dcefeb; color: #176f70; font-size: 12px; font-weight: 750; }
+    .profile-mini strong { display: block; font-size: 12px; color: #fff; }
+    .profile-mini span { color: #a8bdc2; font-size: 10px; }
+    .main { flex: 1; min-width: 0; }
+    .topbar { height: 76px; padding: 0 40px; display: flex; align-items: center; justify-content: space-between; background: #fff; border-bottom: 1px solid var(--line); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb b { color: var(--ink); font-weight: 650; }
+    .top-actions { display: flex; gap: 18px; align-items: center; }
+    .search { position: relative; }
+    .search input { width: 220px; border: 1px solid var(--line); border-radius: 8px; padding: 9px 12px 9px 34px; outline: 0; font-size: 12px; color: var(--ink); background: #fbfcfd; }
+    .search input:focus, input:focus, select:focus, textarea:focus { border-color: #69b4b1; box-shadow: 0 0 0 3px rgba(8,126,131,.1); outline: 0; }
+    .search-icon { position: absolute; left: 12px; top: 8px; font-size: 15px; color: #91a0a8; }
+    .icon-button { position: relative; border: 0; background: transparent; color: #60737c; font-size: 18px; padding: 5px; }
+    .notice-dot { position: absolute; width: 6px; height: 6px; top: 3px; right: 3px; border-radius: 50%; background: var(--coral); }
+    .top-profile { display: flex; align-items: center; gap: 9px; }
+    .top-profile .avatar { width: 31px; height: 31px; flex-basis: 31px; font-size: 11px; }
+    .top-profile strong { font-size: 11px; }
+    .content { max-width: 1440px; margin: 0 auto; padding: 34px 40px 54px; }
+    .welcome { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+    .eyebrow { font-size: 10px; letter-spacing: 1.35px; color: var(--teal); font-weight: 750; text-transform: uppercase; margin-bottom: 9px; }
+    h1 { margin: 0; font-size: clamp(24px, 3vw, 31px); letter-spacing: -.8px; font-weight: 730; }
+    .subtitle { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+    .button { border: 0; border-radius: 8px; padding: 10px 15px; color: white; background: var(--teal); font-size: 12px; font-weight: 680; display: inline-flex; gap: 8px; align-items: center; justify-content: center; transition: .15s ease; }
+    .button:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    .button.secondary { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+    .button.secondary:hover { border-color: #b8d5d4; background: #f8fcfb; }
+    .button.small { padding: 8px 11px; font-size: 11px; }
+    .button.ghost { background: transparent; color: var(--teal); padding: 7px 9px; }
+    .button.ghost:hover { background: var(--teal-light); transform: none; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 15px; margin-bottom: 20px; }
+    .stat-card, .panel { background: var(--white); border: 1px solid var(--line); border-radius: 13px; box-shadow: 0 3px 12px rgba(27,57,70,.025); }
+    .stat-card { padding: 17px 19px; }
+    .stat-top { display: flex; align-items: center; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .stat-icon { width: 31px; height: 31px; display: grid; place-items: center; border-radius: 9px; background: var(--teal-light); color: var(--teal); font-size: 15px; }
+    .stat-value { margin-top: 13px; font-size: 25px; font-weight: 750; letter-spacing: -.7px; }
+    .stat-foot { margin-top: 5px; font-size: 10px; color: #809099; }
+    .stat-foot .good { color: #318a69; font-weight: 650; }
+    .dashboard-grid { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(265px, .85fr); gap: 18px; align-items: start; }
+    .panel { padding: 19px; }
+    .panel + .panel { margin-top: 17px; }
+    .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 17px; }
+    .panel-heading h2 { font-size: 14px; margin: 0; font-weight: 720; }
+    .panel-heading p { font-size: 10px; color: var(--muted); margin: 5px 0 0; }
+    .text-link { border: 0; background: none; color: var(--teal); font-size: 11px; font-weight: 680; white-space: nowrap; padding: 5px; }
+    .appointment-list { display: grid; }
+    .appointment-row { display: grid; grid-template-columns: 61px minmax(0, 1fr) auto; align-items: center; gap: 13px; padding: 13px 0; border-top: 1px solid #eff2f4; }
+    .appointment-row:first-child { border-top: 0; padding-top: 0; }
+    .date-block { width: 52px; border-radius: 9px; background: #f2f7f8; padding: 8px 4px; text-align: center; }
+    .date-block strong { display: block; font-size: 17px; line-height: 1; }
+    .date-block span { display: block; margin-top: 5px; text-transform: uppercase; color: var(--muted); font-size: 9px; }
+    .person-name { font-size: 12px; font-weight: 710; }
+    .person-detail { color: var(--muted); font-size: 10px; margin-top: 4px; }
+    .status { display: inline-flex; align-items: center; border-radius: 99px; padding: 5px 8px; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .status.confirmed { color: #297352; background: #e8f6ef; }
+    .status.pending { color: #a47528; background: #fff5df; }
+    .status.completed { color: #58717d; background: #edf2f4; }
+    .status.overdue { color: #a85448; background: #fff0ed; }
+    .schedule-list { display: grid; gap: 13px; }
+    .schedule-item { display: flex; gap: 11px; align-items: flex-start; }
+    .timeline { width: 41px; flex: 0 0 41px; color: #82939b; font-size: 10px; padding-top: 3px; }
+    .timeline-card { border-left: 2px solid #9ed5cd; padding: 1px 0 4px 12px; min-width: 0; }
+    .timeline-card strong { font-size: 11px; display: block; }
+    .timeline-card span { font-size: 10px; color: var(--muted); display: block; margin-top: 4px; }
+    .care-callout { background: #eaf5f3; border: 1px solid #d6ebe6; border-radius: 11px; padding: 15px; }
+    .care-callout .callout-icon { font-size: 19px; }
+    .care-callout h3 { font-size: 12px; margin: 8px 0 5px; }
+    .care-callout p { font-size: 10px; line-height: 1.6; color: #607b7b; margin: 0 0 10px; }
+    .safety-note { border-left: 3px solid #e6b365; padding: 8px 10px; margin-top: 13px; background: #fff9ed; border-radius: 0 7px 7px 0; color: #806b49; font-size: 9px; line-height: 1.5; }
+    .page-view { display: none; }
+    .page-view.active { display: block; }
+    .toolbar { display: flex; gap: 9px; align-items: center; flex-wrap: wrap; margin-bottom: 15px; }
+    .toolbar .search { flex: 1; min-width: 180px; }
+    .toolbar .search input { width: 100%; }
+    .select-filter, .field input, .field select, .field textarea { border: 1px solid var(--line); border-radius: 7px; background: #fff; padding: 9px 11px; color: var(--ink); font-size: 11px; }
+    .select-filter { font-size: 11px; }
+    .table-wrap { width: 100%; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 10px 11px; color: #89979e; font-size: 9px; text-transform: uppercase; letter-spacing: .7px; font-weight: 700; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    td { padding: 12px 11px; border-bottom: 1px solid #eff2f4; font-size: 11px; color: #4e626c; }
+    tr:last-child td { border-bottom: 0; }
+    td strong { color: var(--ink); font-size: 11px; }
+    .patient-cell { display: flex; align-items: center; gap: 9px; min-width: 140px; }
+    .patient-cell .avatar { width: 29px; height: 29px; flex-basis: 29px; font-size: 9px; }
+    .patient-cell small { display: block; font-size: 9px; color: var(--muted); margin-top: 3px; }
+    .vital-grid, .facility-grid, .followup-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .vital-card, .facility-card, .followup-card { border: 1px solid var(--line); background: #fff; border-radius: 11px; padding: 16px; }
+    .vital-card .vital-label { color: var(--muted); font-size: 10px; }
+    .vital-card .vital-number { font-size: 23px; font-weight: 740; margin: 10px 0 5px; }
+    .vital-card .vital-meta { color: #84939a; font-size: 9px; }
+    .vital-reading { margin-top: 13px; border-top: 1px solid var(--line); padding-top: 12px; display: flex; justify-content: space-between; font-size: 10px; }
+    .facility-card { display: flex; flex-direction: column; min-height: 193px; }
+    .facility-type { width: fit-content; color: var(--teal); background: var(--teal-light); padding: 5px 8px; font-size: 9px; font-weight: 700; border-radius: 99px; }
+    .facility-card h3, .followup-card h3 { font-size: 13px; margin: 13px 0 6px; }
+    .facility-card p, .followup-card p { font-size: 10px; color: var(--muted); line-height: 1.55; margin: 0 0 10px; }
+    .facility-card .button { margin-top: auto; align-self: flex-start; }
+    .followup-card .status { margin-top: 3px; }
+    .empty { padding: 38px 15px; text-align: center; color: var(--muted); font-size: 11px; }
+    .empty strong { display: block; color: var(--ink); font-size: 13px; margin-bottom: 7px; }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: none; align-items: center; justify-content: center; padding: 18px; background: rgba(18, 38, 48, .43); }
+    .modal-backdrop.open { display: flex; }
+    .modal { width: min(100%, 520px); max-height: min(90vh, 760px); overflow: auto; background: #fff; border-radius: 15px; box-shadow: 0 25px 80px rgba(0,0,0,.2); }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; padding: 20px 22px 15px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { font-size: 17px; margin: 0; }
+    .modal-head p { font-size: 10px; color: var(--muted); margin: 5px 0 0; }
+    .close-button { border: 0; background: #f2f6f7; border-radius: 50%; width: 29px; height: 29px; color: #60747d; font-size: 16px; }
+    .modal-body { padding: 18px 22px 22px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .field { display: grid; gap: 6px; min-width: 0; }
+    .field.full { grid-column: 1/-1; }
+    .field label { color: #5e727c; font-size: 10px; font-weight: 680; }
+    .field textarea { min-height: 72px; resize: vertical; }
+    .field input, .field select, .field textarea { width: 100%; }
+    .form-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    .toast { position: fixed; bottom: 20px; right: 20px; z-index: 40; display: none; padding: 12px 16px; color: #fff; background: #23454d; border-radius: 9px; box-shadow: var(--shadow); font-size: 11px; }
+    .toast.show { display: block; animation: toast-in .2s ease-out; }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    [hidden] { display: none !important; }
+    .login-screen { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr) minmax(390px, .82fr); background: #fff; }
+    .login-story { position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; padding: 45px clamp(32px, 7vw, 100px); color: #fff; background: var(--navy); }
+    .login-story::after { content: ""; position: absolute; width: 440px; height: 440px; border: 1px solid rgba(255,255,255,.09); border-radius: 50%; right: -170px; bottom: -180px; box-shadow: 0 0 0 55px rgba(255,255,255,.025), 0 0 0 110px rgba(255,255,255,.02); }
+    .login-story .brand { padding: 0; position: relative; z-index: 1; }
+    .login-story .brand-tag { color: #b6c8cc; }
+    .story-copy { position: relative; z-index: 1; max-width: 510px; padding: 45px 0; }
+    .story-copy .eyebrow { color: #89d3c8; }
+    .story-copy h1 { font-size: clamp(36px, 5vw, 58px); letter-spacing: -1.7px; line-height: 1.08; }
+    .story-copy p { color: #c1d1d5; font-size: 15px; line-height: 1.75; max-width: 440px; }
+    .story-points { display: grid; gap: 14px; margin-top: 30px; color: #d3e2e4; font-size: 12px; }
+    .story-points span::before { content: "✓"; display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; margin-right: 10px; background: #315b61; color: #a3e2d5; font-weight: 800; }
+    .story-disclaimer { position: relative; z-index: 1; max-width: 510px; color: #aec1c5; font-size: 10px; line-height: 1.6; }
+    .login-side { display: grid; place-items: center; padding: 35px 25px; background: #f8fafb; }
+    .login-card { width: min(100%, 430px); padding: 30px; border: 1px solid var(--line); border-radius: 17px; background: #fff; box-shadow: var(--shadow); }
+    .login-card h2 { margin: 0; font-size: 24px; letter-spacing: -.5px; }
+    .login-subtitle { margin: 8px 0 21px; color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .role-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 5px; margin-bottom: 20px; border-radius: 9px; background: #f1f5f6; }
+    .role-switch button { border: 0; border-radius: 7px; padding: 10px 6px; color: #687b83; background: transparent; font-size: 11px; font-weight: 700; }
+    .role-switch button.active { background: #fff; color: var(--teal); box-shadow: 0 2px 6px rgba(20,50,60,.09); }
+    .login-fields { display: grid; gap: 13px; }
+    .login-fields label { display: grid; gap: 6px; color: #526771; font-size: 10px; font-weight: 700; }
+    .login-fields input, .login-fields select { width: 100%; border: 1px solid var(--line); border-radius: 8px; padding: 11px 12px; color: var(--ink); background: #fff; font-size: 12px; }
+    .login-submit { width: 100%; margin-top: 17px; padding: 12px; }
+    .login-demo-note { padding: 10px 11px; border-radius: 7px; background: #fff8e9; color: #806b49; font-size: 9px; line-height: 1.5; }
+    .login-error { min-height: 15px; color: #a85448; font-size: 10px; }
+    .login-help { margin-top: 18px; text-align: center; color: var(--muted); font-size: 10px; line-height: 1.6; }
+    .ai-launcher { position: fixed; z-index: 15; right: 24px; bottom: 23px; display: flex; gap: 9px; align-items: center; padding: 12px 16px 12px 12px; border: 0; border-radius: 99px; color: #fff; background: var(--teal); box-shadow: 0 8px 25px rgba(8,126,131,.28); font-size: 11px; font-weight: 720; }
+    .ai-launcher:hover { background: var(--teal-dark); }
+    .ai-launcher-icon { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; color: var(--teal); background: #dff4ef; font-size: 15px; }
+    .ai-panel { position: fixed; z-index: 16; right: 24px; bottom: 83px; display: none; flex-direction: column; width: min(390px, calc(100vw - 28px)); height: min(560px, calc(100vh - 110px)); overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: #fff; box-shadow: 0 20px 70px rgba(18,38,48,.22); }
+    .ai-panel.open { display: flex; }
+    .ai-header { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; color: #fff; background: var(--navy); }
+    .ai-header-title { display: flex; gap: 10px; align-items: center; }
+    .ai-header-title strong { display: block; font-size: 12px; }
+    .ai-header-title span { display: block; margin-top: 3px; color: #b9cdd0; font-size: 9px; }
+    .ai-close { border: 0; width: 29px; height: 29px; border-radius: 50%; color: #fff; background: #31515a; font-size: 17px; }
+    .ai-safety { padding: 8px 13px; color: #806b49; background: #fff8e9; font-size: 9px; line-height: 1.45; }
+    .ai-messages { flex: 1; overflow-y: auto; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px; background: #f7fafb; }
+    .ai-message { max-width: 90%; padding: 10px 12px; border-radius: 12px 12px 12px 3px; color: #405761; background: #fff; box-shadow: 0 1px 4px rgba(25,55,65,.06); font-size: 11px; line-height: 1.55; white-space: pre-line; }
+    .ai-message.user { align-self: flex-end; border-radius: 12px 12px 3px 12px; color: #fff; background: var(--teal); }
+    .ai-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .ai-actions button { padding: 7px 9px; border: 1px solid #cfe4e1; border-radius: 99px; color: var(--teal); background: #f8fdfc; font-size: 9px; font-weight: 700; }
+    .ai-quick { display: flex; gap: 6px; overflow-x: auto; padding: 9px 12px 2px; }
+    .ai-quick button { flex: 0 0 auto; border: 1px solid var(--line); border-radius: 99px; padding: 7px 9px; color: #58717b; background: #fff; font-size: 9px; }
+    .ai-composer { display: flex; gap: 7px; padding: 10px 12px 12px; border-top: 1px solid var(--line); background: #fff; }
+    .ai-composer input { flex: 1; min-width: 0; border: 1px solid var(--line); border-radius: 8px; padding: 10px; font-size: 11px; }
+    .ai-composer button { width: 39px; border: 0; border-radius: 8px; color: #fff; background: var(--teal); font-weight: 700; }
+    @media (max-width: 760px) {
+      .login-screen { grid-template-columns: 1fr; }
+      .login-story { min-height: 250px; padding: 25px; }
+      .story-copy { padding: 25px 0 8px; }
+      .story-copy h1 { font-size: 34px; }
+      .story-copy p, .story-points, .story-disclaimer { display: none; }
+      .login-side { padding: 20px 14px 35px; }
+      .login-card { padding: 23px; }
+      .ai-launcher { right: 14px; bottom: 14px; }
+      .ai-panel { right: 14px; bottom: 75px; }
+    }
+    .mobile-menu { display: none; }
+    @media (max-width: 1050px) {
+      .sidebar { width: 215px; flex-basis: 215px; }
+      .content { padding: 29px 25px 45px; }
+      .topbar { padding: 0 25px; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+      .vital-grid, .facility-grid, .followup-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 760px) {
+      .sidebar { position: fixed; z-index: 10; inset: 0 auto 0 0; transform: translateX(-100%); transition: transform .2s ease; width: 252px; }
+      .sidebar.open { transform: translateX(0); box-shadow: 20px 0 50px rgba(0,0,0,.15); }
+      .mobile-menu { display: inline-flex; border: 0; background: transparent; color: var(--ink); font-size: 20px; padding: 5px 10px 5px 0; }
+      .topbar { height: 63px; padding: 0 17px; }
+      .topbar-left { display: flex; align-items: center; }
+      .top-actions { gap: 10px; }
+      .search.global-search, .top-profile strong { display: none; }
+      .content { padding: 25px 17px 40px; }
+      .dashboard-grid { grid-template-columns: 1fr; }
+      .welcome { align-items: flex-start; }
+      .welcome .button { padding: 9px 10px; font-size: 10px; white-space: nowrap; }
+    }
+    @media (max-width: 480px) {
+      .stats { gap: 9px; }
+      .stat-card { padding: 13px; }
+      .stat-value { font-size: 21px; }
+      .stat-top { font-size: 10px; }
+      .welcome { display: block; }
+      .welcome > .button { margin-top: 15px; }
+      .vital-grid, .facility-grid, .followup-grid { grid-template-columns: 1fr; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .appointment-row { grid-template-columns: 53px minmax(0, 1fr); }
+      .appointment-row > .status { grid-column: 2; justify-self: start; margin-top: -6px; }
+    }
+  </style>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-story">
+      <div class="brand"><div class="brand-mark">M</div><div><div class="brand-name">MEDIFLOW</div><div class="brand-tag">CARE, CONNECTED</div></div></div>
+      <div class="story-copy">
+        <div class="eyebrow">A calmer way to coordinate care</div>
+        <h1>Better care starts with a better connection.</h1>
+        <p>One place for patients and healthcare teams to keep appointments, follow-ups, and care conversations moving.</p>
+        <div class="story-points"><span>Patients: stay close to your care plan</span><span>Healthcare providers: coordinate visits and follow-ups</span><span>MEDIFLOW Care Assistant: get help with everyday tasks</span></div>
+      </div>
+      <div class="story-disclaimer">Demo application only. This sign-in does not verify identity or protect health information. Do not use real credentials or patient information.</div>
+    </div>
+    <div class="login-side">
+      <div class="login-card">
+        <div class="eyebrow">WELCOME TO MEDIFLOW</div>
+        <h2 id="loginTitle">Sign in to your care</h2>
+        <p class="login-subtitle" id="loginSubtitle">Choose the account type that matches you.</p>
+        <div class="role-switch" role="tablist" aria-label="Choose sign-in type">
+          <button type="button" class="active" id="patientRoleTab" role="tab" aria-selected="true">I'm a patient</button>
+          <button type="button" id="providerRoleTab" role="tab" aria-selected="false">I'm a healthcare provider</button>
+        </div>
+        <form id="loginForm" novalidate>
+          <div class="login-fields">
+            <label id="demoPatientField">Choose demo patient
+              <select id="loginPatient" autocomplete="off"></select>
+            </label>
+            <label>Email address
+              <input id="loginEmail" type="email" placeholder="you@example.com" autocomplete="off" required>
+            </label>
+            <label id="loginPasswordLabel">Demo password
+              <input id="loginPassword" type="password" placeholder="Enter any demo password" autocomplete="new-password" minlength="4" required>
+            </label>
+            <div class="login-demo-note">Prototype sign-in only: credentials are not checked or stored. Use fictional details only; never enter your real password.</div>
+            <div class="login-error" id="loginError" role="alert"></div>
+          </div>
+          <button class="button login-submit" id="loginSubmit" type="submit">Continue to patient demo →</button>
+        </form>
+        <div class="login-help">Patient and provider workspaces are shown separately in this demo. Production authentication requires a secure identity service.</div>
+      </div>
+    </div>
+  </section>
+  <div class="app" id="appShell" hidden>
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark">M</div>
+        <div><div class="brand-name">MEDIFLOW</div><div class="brand-tag">CARE, CONNECTED</div></div>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <nav class="nav" aria-label="Main navigation">
+        <button class="active" data-page="overview" data-role="provider"><span class="nav-icon">⌂</span>Overview</button>
+        <button data-page="appointments" data-role="provider"><span class="nav-icon">▦</span>Appointments</button>
+        <button data-page="patients" data-role="provider"><span class="nav-icon">♙</span>Patients</button>
+        <button data-page="my-care" data-role="patient"><span class="nav-icon">♡</span>My care</button>
+        <button data-page="vitals" data-role="provider"><span class="nav-icon">♡</span>Vitals</button>
+        <button data-page="followups" data-role="provider"><span class="nav-icon">↻</span>Follow-up care</button>
+        <button data-page="nearby"><span class="nav-icon">⌖</span>Nearby care</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="help-card"><strong>Care works better together.</strong><p>Keep care plans, check-ins, and patient conversations in one place.</p></div>
+        <div class="profile-mini"><div class="avatar" id="sidebarAvatar">JD</div><div><strong id="sidebarName">Jordan Davis</strong><span id="sidebarRole">Healthcare provider</span></div></div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div class="topbar-left"><button class="mobile-menu" id="mobileMenu" aria-label="Open menu">☰</button><div class="crumb">Workspace <span> / </span> <b id="crumbCurrent">Overview</b></div></div>
+        <div class="top-actions">
+          <label class="search global-search"><span class="search-icon">⌕</span><input id="globalSearch" type="search" placeholder="Search patients..." aria-label="Search patients"></label>
+          <button class="icon-button" id="notificationButton" aria-label="Notifications">♧<span class="notice-dot"></span></button>
+          <div class="top-profile"><div class="avatar" id="topAvatar">JD</div><strong id="topName">Jordan Davis</strong></div>
+          <button class="button secondary small" id="logoutButton" type="button">Sign out</button>
+        </div>
+      </header>
+      <div class="content">
+        <section class="page-view active" id="view-overview">
+          <div class="welcome">
+            <div><div class="eyebrow" id="todayLabel">YOUR CARE WORKSPACE</div><h1 id="overviewGreeting">Good morning, Jordan <span aria-hidden="true">✦</span></h1><p class="subtitle">Here’s your care team's overview for today.</p></div>
+            <button class="button" data-action="appointment" data-role="provider">＋ Book an appointment</button>
+          </div>
+          <div class="stats">
+            <article class="stat-card"><div class="stat-top"><span>Appointments today</span><span class="stat-icon">▦</span></div><div class="stat-value" id="statAppointments">0</div><div class="stat-foot"><span class="good">Your schedule</span> at a glance</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Active patients</span><span class="stat-icon">♙</span></div><div class="stat-value" id="statPatients">0</div><div class="stat-foot">In your care directory</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Follow-ups due</span><span class="stat-icon">↻</span></div><div class="stat-value" id="statFollowups">0</div><div class="stat-foot">Keep every check-in on track</div></article>
+            <article class="stat-card"><div class="stat-top"><span>Vitals recorded</span><span class="stat-icon">♡</span></div><div class="stat-value" id="statVitals">0</div><div class="stat-foot">Latest readings on file</div></article>
+          </div>
+          <div class="dashboard-grid">
+            <div>
+              <section class="panel">
+                <div class="panel-heading"><div><h2>Upcoming appointments</h2><p>Your next scheduled patient visits</p></div><button class="text-link" data-goto="appointments">View calendar →</button></div>
+                <div class="appointment-list" id="overviewAppointments"></div>
+              </section>
+              <section class="panel">
+                <div class="panel-heading"><div><h2>Follow-up care</h2><p>Patients who may need a check-in</p></div><button class="text-link" data-goto="followups">View all →</button></div>
+                <div id="overviewFollowups"></div>
+              </section>
+            </div>
+            <div>
+              <section class="panel">
+                <div class="panel-heading"><div><h2>Today's schedule</h2><p>Appointments scheduled for today</p></div></div>
+                <div class="schedule-list" id="todaySchedule"></div>
+              </section>
+              <section class="panel">
+                <div class="care-callout"><div class="callout-icon">⌖</div><h3>Find care nearby</h3><p>Explore the nearby-care directory and help patients plan their next visit.</p><button class="button small" data-goto="nearby">Explore care options →</button></div>
+                <div class="safety-note">MEDIFLOW supports care coordination. It does not diagnose, triage, or replace advice from a qualified healthcare professional.</div>
+              </section>
+            </div>
+          </div>
+        </section>
+
+        <section class="page-view" id="view-my-care">
+          <div class="welcome"><div><div class="eyebrow">PATIENT PORTAL · DEMO</div><h1 id="portalGreeting">Your care, in one place</h1><p class="subtitle">Review your visits, recorded readings, and follow-up reminders.</p></div><button class="button" data-action="request">＋ Request an appointment</button></div>
+          <section class="panel" id="portalDemoSelection" style="margin-bottom:17px">
+            <div class="toolbar" style="margin:0"><label class="field" style="display:flex;align-items:center;gap:10px"><span style="font-size:10px;font-weight:680;color:#5e727c">Viewing demo patient</span><select id="portalPatient" class="select-filter" aria-label="Select demo patient"></select></label><span class="stat-foot">Sample information only — not a connected patient account.</span></div>
+          </section>
+          <div class="dashboard-grid">
+            <div>
+              <section class="panel"><div class="panel-heading"><div><h2>Your appointments</h2><p>Upcoming visits in your care schedule</p></div></div><div id="portalAppointments"></div></section>
+              <section class="panel"><div class="panel-heading"><div><h2>Your follow-up plan</h2><p>Check-ins shared by your care team</p></div></div><div id="portalFollowups"></div></section>
+            </div>
+            <div><section class="panel"><div class="panel-heading"><div><h2>Your latest readings</h2><p>Documented by your care team</p></div></div><div id="portalVitals"></div><div class="safety-note">Readings are shown as recorded and are not interpreted by MEDIFLOW. Ask your healthcare professional if you have questions.</div></section></div>
+          </div>
+        </section>
+
+        <section class="page-view" id="view-appointments">
+          <div class="welcome"><div><div class="eyebrow">CARE COORDINATION</div><h1>Appointments</h1><p class="subtitle">Schedule and keep track of patient visits.</p></div><button class="button" data-action="appointment">＋ Book an appointment</button></div>
+          <section class="panel">
+            <div class="toolbar"><label class="search"><span class="search-icon">⌕</span><input type="search" class="table-search" data-table="appointmentsTable" placeholder="Search appointments..." aria-label="Search appointments"></label><select class="select-filter" id="appointmentFilter" aria-label="Filter appointments"><option value="all">All statuses</option><option>Confirmed</option><option>Pending</option><option>Completed</option></select></div>
+            <div class="table-wrap"><table id="appointmentsTable"><thead><tr><th>Patient</th><th>Date & time</th><th>Provider</th><th>Visit type</th><th>Status</th></tr></thead><tbody></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="page-view" id="view-patients">
+          <div class="welcome"><div><div class="eyebrow">PATIENT DIRECTORY</div><h1>Patients</h1><p class="subtitle">A shared view of the people in your care.</p></div><button class="button" data-action="patient">＋ Add a patient</button></div>
+          <section class="panel">
+            <div class="toolbar"><label class="search"><span class="search-icon">⌕</span><input type="search" class="table-search" data-table="patientsTable" placeholder="Find a patient by name or email..." aria-label="Search patients"></label><span class="stat-foot" id="patientCount"></span></div>
+            <div class="table-wrap"><table id="patientsTable"><thead><tr><th>Patient</th><th>Contact</th><th>Date of birth</th><th>Last visit</th><th>Care status</th></tr></thead><tbody></tbody></table></div>
+          </section>
+        </section>
+
+        <section class="page-view" id="view-vitals">
+          <div class="welcome"><div><div class="eyebrow">PATIENT WELLNESS</div><h1>Vitals</h1><p class="subtitle">Record and review patient-provided or clinician-entered readings.</p></div><button class="button" data-action="vital">＋ Record vitals</button></div>
+          <div class="safety-note" style="margin:0 0 15px">Readings are for documentation only. MEDIFLOW does not interpret values or provide clinical alerts. Review readings with a qualified healthcare professional.</div>
+          <section class="panel"><div class="panel-heading"><div><h2>Latest readings</h2><p>Recent entries, as recorded by the care team</p></div><label class="search" style="max-width:260px"><span class="search-icon">⌕</span><input type="search" class="card-search" data-container="vitalGrid" placeholder="Search patient..." aria-label="Search vital records"></label></div><div class="vital-grid" id="vitalGrid"></div></section>
+        </section>
+
+        <section class="page-view" id="view-followups">
+          <div class="welcome"><div><div class="eyebrow">CONTINUITY OF CARE</div><h1>Follow-up care</h1><p class="subtitle">Coordinate check-ins and next steps with patients.</p></div><button class="button" data-action="followup">＋ Schedule follow-up</button></div>
+          <section class="panel"><div class="panel-heading"><div><h2>Care check-ins</h2><p>Upcoming and completed follow-up reminders</p></div></div><div class="followup-grid" id="followupGrid"></div></section>
+        </section>
+
+        <section class="page-view" id="view-nearby">
+          <div class="welcome"><div><div class="eyebrow">CARE, CLOSER</div><h1>Nearby care</h1><p class="subtitle">Browse sample care options to help plan a checkup.</p></div><button class="button secondary" id="locationButton">⌖ Use my location</button></div>
+          <section class="panel">
+            <div class="toolbar"><label class="search"><span class="search-icon">⌕</span><input id="locationSearch" type="search" placeholder="Enter city or ZIP code..." aria-label="Search location"></label><button class="button small" id="findCareButton">Find hospitals</button></div>
+            <div class="safety-note" style="margin:0 0 16px">Sample directory only — facilities, services, distances, and availability are illustrative and not verified. Confirm details directly with a provider. For emergencies, contact local emergency services.</div>
+            <div class="facility-grid" id="facilityGrid"></div>
+          </section>
+        </section>
+      </div>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modalBackdrop" role="presentation">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-head"><div><h2 id="modalTitle">Add record</h2><p id="modalSubtitle">Enter the details below.</p></div><button class="close-button" id="closeModal" aria-label="Close dialog">×</button></div>
+      <div class="modal-body" id="modalBody"></div>
+    </section>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="ai-launcher" id="aiLauncher" type="button" aria-expanded="false" aria-controls="aiPanel"><span class="ai-launcher-icon">✦</span>MEDIFLOW Care Assistant</button>
+  <section class="ai-panel" id="aiPanel" aria-label="MEDIFLOW Care Assistant" aria-hidden="true">
+    <header class="ai-header"><div class="ai-header-title"><span class="ai-launcher-icon">✦</span><div><strong>MEDIFLOW Care Assistant</strong><span>Care coordination · Demo agent</span></div></div><button class="ai-close" id="aiClose" type="button" aria-label="Close assistant">×</button></header>
+    <div class="ai-safety">Workflow help only. Not medical advice, diagnosis, or emergency support. Avoid sharing sensitive health information.</div>
+    <div class="ai-messages" id="aiMessages" aria-live="polite"></div>
+    <div class="ai-quick" id="aiQuick">
+      <button type="button" data-ai-prompt="Help me book an appointment">Book appointment</button>
+      <button type="button" data-ai-prompt="Find nearby hospitals">Nearby hospitals</button>
+      <button type="button" data-ai-prompt="Show my follow-ups">My follow-ups</button>
+      <button type="button" data-ai-prompt="What can you help with?">What can you do?</button>
+    </div>
+    <form class="ai-composer" id="aiForm"><input id="aiInput" type="text" maxlength="240" placeholder="How can I help with care coordination?" aria-label="Message the care assistant" autocomplete="off" required><button type="submit" aria-label="Send message">↑</button></form>
+  </section>
+  <script>
+    (function () {
+      "use strict";
+      const STORAGE_KEY = "mediflow-demo-v1";
+      const today = new Date();
+      const dateOffset = function (days) {
+        const date = new Date();
+        date.setHours(12, 0, 0, 0);
+        date.setDate(date.getDate() + days);
+        return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, "0"), String(date.getDate()).padStart(2, "0")].join("-");
+      };
+      const seedData = {
+        patients: [
+          { id: "p1", name: "Amara Johnson", email: "amara.j@example.com", phone: "(415) 555-0182", dob: "1986-04-12", lastVisit: dateOffset(-2), status: "Active" },
+          { id: "p2", name: "Marcus Chen", email: "marcus.chen@example.com", phone: "(415) 555-0137", dob: "1974-09-28", lastVisit: dateOffset(-5), status: "Active" },
+          { id: "p3", name: "Sofia Ramirez", email: "sofia.r@example.com", phone: "(415) 555-0164", dob: "1992-01-03", lastVisit: dateOffset(-12), status: "Active" },
+          { id: "p4", name: "Noah Williams", email: "noah.w@example.com", phone: "(415) 555-0119", dob: "1968-06-21", lastVisit: dateOffset(-18), status: "Follow-up" }
+        ],
+        appointments: [
+          { id: "a1", patientId: "p1", date: dateOffset(0), time: "09:00", provider: "Dr. Elena Morris", type: "Wellness check", status: "Confirmed" },
+          { id: "a2", patientId: "p2", date: dateOffset(0), time: "10:30", provider: "Dr. Aaron Patel", type: "Follow-up", status: "Confirmed" },
+          { id: "a3", patientId: "p3", date: dateOffset(1), time: "11:00", provider: "Dr. Elena Morris", type: "General checkup", status: "Pending" },
+          { id: "a4", patientId: "p4", date: dateOffset(2), time: "14:00", provider: "Dr. Maya Brooks", type: "Care review", status: "Confirmed" }
+        ],
+        vitals: [
+          { id: "v1", patientId: "p1", date: dateOffset(-2), bp: "118/76", pulse: "72", temperature: "36.8", weight: "64.2", recordedBy: "Jordan Davis" },
+          { id: "v2", patientId: "p2", date: dateOffset(-5), bp: "124/82", pulse: "78", temperature: "36.6", weight: "81.5", recordedBy: "Jordan Davis" },
+          { id: "v3", patientId: "p3", date: dateOffset(-12), bp: "116/74", pulse: "69", temperature: "36.7", weight: "58.8", recordedBy: "Jordan Davis" }
+        ],
+        followups: [
+          { id: "f1", patientId: "p4", date: dateOffset(0), title: "Check in after care review", note: "Confirm next steps from the last visit.", status: "Due" },
+          { id: "f2", patientId: "p1", date: dateOffset(3), title: "Wellness check-in", note: "Ask how the care plan is going.", status: "Upcoming" },
+          { id: "f3", patientId: "p2", date: dateOffset(7), title: "Follow-up appointment reminder", note: "Share appointment details with patient.", status: "Upcoming" }
+        ]
+      };
+      let data;
+      let currentRole = "";
+      let loginRole = "patient";
+      let storageWarning = "";
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        data = saved ? JSON.parse(saved) : seedData;
+        if (!data || !Array.isArray(data.patients) || !Array.isArray(data.appointments) || !Array.isArray(data.vitals) || !Array.isArray(data.followups)) {
+          data = seedData;
+          storageWarning = "Saved demo data was invalid. Showing sample data instead.";
+        }
+      } catch (error) {
+        data = seedData;
+        storageWarning = "Saved demo data could not be read. Showing sample data instead.";
+      }
+
+      const $ = function (selector, root) { return (root || document).querySelector(selector); };
+      const $$ = function (selector, root) { return Array.from((root || document).querySelectorAll(selector)); };
+      const escapeHtml = function (value) {
+        return String(value == null ? "" : value).replace(/[&<>"']/g, function (char) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[char];
+        });
+      };
+      const patientById = function (id) { return data.patients.find(function (patient) { return patient.id === id; }); };
+      const initials = function (name) { return String(name || "?").split(/\s+/).slice(0, 2).map(function (part) { return part.charAt(0); }).join("").toUpperCase(); };
+      const formatDate = function (iso, options) {
+        const date = new Date(iso + "T12:00:00");
+        return Number.isNaN(date.getTime()) ? "—" : date.toLocaleDateString(undefined, options || { month: "short", day: "numeric", year: "numeric" });
+      };
+      const formatTime = function (time) {
+        if (!time) return "";
+        const parts = time.split(":");
+        const date = new Date();
+        date.setHours(Number(parts[0]), Number(parts[1] || 0), 0);
+        return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+      };
+      const save = function () {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); }
+        catch (error) { notify("This browser could not save the demo data. Your latest changes may not persist."); }
+      };
+      let toastTimer;
+      const notify = function (message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function () { toast.classList.remove("show"); }, 3000);
+      };
+      const patientMarkup = function (patient) {
+        return '<div class="patient-cell"><div class="avatar">' + escapeHtml(initials(patient && patient.name)) + '</div><div><strong>' + escapeHtml(patient ? patient.name : "Unknown patient") + '</strong><small>' + escapeHtml(patient ? "Patient record" : "Record unavailable") + '</small></div></div>';
+      };
+      const statusClass = function (status) { return String(status || "").toLowerCase().replace(/[^a-z]+/g, "-"); };
+      const statusBadge = function (status) { return '<span class="status ' + escapeHtml(statusClass(status)) + '">' + escapeHtml(status) + '</span>'; };
+
+      function renderOverview() {
+        const todayISO = dateOffset(0);
+        const todayAppointments = data.appointments.filter(function (item) { return item.date === todayISO; }).sort(function (a, b) { return a.time.localeCompare(b.time); });
+        const upcoming = data.appointments.filter(function (item) { return item.date >= todayISO && item.status !== "Completed"; }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); }).slice(0, 4);
+        $("#statAppointments").textContent = String(todayAppointments.length);
+        $("#statPatients").textContent = String(data.patients.length);
+        $("#statFollowups").textContent = String(data.followups.filter(function (item) { return item.status === "Due" || item.date <= todayISO && item.status !== "Completed"; }).length);
+        $("#statVitals").textContent = String(data.vitals.length);
+        $("#overviewAppointments").innerHTML = upcoming.length ? upcoming.map(function (item) {
+          const patient = patientById(item.patientId);
+          const date = new Date(item.date + "T12:00:00");
+          return '<div class="appointment-row"><div class="date-block"><strong>' + date.getDate() + '</strong><span>' + date.toLocaleDateString(undefined, { month: "short" }) + '</span></div><div><div class="person-name">' + escapeHtml(patient ? patient.name : "Patient") + '</div><div class="person-detail">' + escapeHtml(formatTime(item.time)) + ' · ' + escapeHtml(item.type) + ' · ' + escapeHtml(item.provider) + '</div></div>' + statusBadge(item.status) + '</div>';
+        }).join("") : '<div class="empty"><strong>No upcoming appointments</strong>Book a visit to start planning care.</div>';
+        $("#todaySchedule").innerHTML = todayAppointments.length ? todayAppointments.map(function (item) {
+          const patient = patientById(item.patientId);
+          return '<div class="schedule-item"><div class="timeline">' + escapeHtml(formatTime(item.time)) + '</div><div class="timeline-card"><strong>' + escapeHtml(patient ? patient.name : "Patient") + '</strong><span>' + escapeHtml(item.type) + ' · ' + escapeHtml(item.provider) + '</span></div></div>';
+        }).join("") : '<div class="empty"><strong>A little breathing room</strong>No visits scheduled for today.</div>';
+        const due = data.followups.filter(function (item) { return item.status !== "Completed"; }).sort(function (a, b) { return a.date.localeCompare(b.date); }).slice(0, 3);
+        $("#overviewFollowups").innerHTML = due.length ? '<div class="schedule-list">' + due.map(function (item) {
+          const patient = patientById(item.patientId);
+          return '<div class="schedule-item"><div class="timeline">' + escapeHtml(formatDate(item.date, { month: "short", day: "numeric" })) + '</div><div class="timeline-card"><strong>' + escapeHtml(patient ? patient.name : "Patient") + ' · ' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.note || "") + '</span></div></div>';
+        }).join("") + '</div>' : '<div class="empty"><strong>All caught up</strong>No follow-ups are waiting.</div>';
+      }
+
+      function renderAppointments() {
+        const rows = data.appointments.slice().sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+        $("#appointmentsTable tbody").innerHTML = rows.length ? rows.map(function (item) {
+          const patient = patientById(item.patientId);
+          return '<tr><td>' + patientMarkup(patient) + '</td><td><strong>' + escapeHtml(formatDate(item.date)) + '</strong><div class="person-detail">' + escapeHtml(formatTime(item.time)) + '</div></td><td>' + escapeHtml(item.provider) + '</td><td>' + escapeHtml(item.type) + (item.note ? '<div class="person-detail">' + escapeHtml(item.note) + '</div>' : '') + '</td><td>' + statusBadge(item.status) + '</td></tr>';
+        }).join("") : '<tr><td colspan="5"><div class="empty"><strong>No appointments yet</strong>Book an appointment to add one.</div></td></tr>';
+        filterTable("appointmentsTable");
+      }
+
+      function renderPatients() {
+        $("#patientCount").textContent = data.patients.length + (data.patients.length === 1 ? " patient" : " patients");
+        $("#patientsTable tbody").innerHTML = data.patients.length ? data.patients.map(function (patient) {
+          return '<tr><td>' + patientMarkup(patient) + '</td><td>' + escapeHtml(patient.phone) + '<div class="person-detail">' + escapeHtml(patient.email) + '</div></td><td>' + escapeHtml(formatDate(patient.dob)) + '</td><td>' + escapeHtml(formatDate(patient.lastVisit)) + '</td><td>' + statusBadge(patient.status || "Active") + '</td></tr>';
+        }).join("") : '<tr><td colspan="5"><div class="empty"><strong>No patients yet</strong>Add a patient to start your directory.</div></td></tr>';
+        filterTable("patientsTable");
+      }
+
+      function renderVitals() {
+        const ordered = data.vitals.slice().sort(function (a, b) { return b.date.localeCompare(a.date); });
+        $("#vitalGrid").innerHTML = ordered.length ? ordered.map(function (item) {
+          const patient = patientById(item.patientId);
+          return '<article class="vital-card"><div class="vital-label">' + escapeHtml(patient ? patient.name : "Patient") + '</div><div class="vital-number">' + escapeHtml(item.bp || "—") + '</div><div class="vital-meta">Blood pressure · ' + escapeHtml(formatDate(item.date)) + '</div><div class="vital-reading"><span>Pulse</span><strong>' + escapeHtml(item.pulse || "—") + ' bpm</strong></div><div class="vital-reading"><span>Temperature</span><strong>' + escapeHtml(item.temperature || "—") + ' °C</strong></div><div class="vital-reading"><span>Weight</span><strong>' + escapeHtml(item.weight || "—") + ' kg</strong></div><div class="vital-meta" style="margin-top:11px">Recorded by ' + escapeHtml(item.recordedBy || "Care team") + '</div></article>';
+        }).join("") : '<div class="empty" style="grid-column:1/-1"><strong>No vitals recorded</strong>Record a reading to add it to the care record.</div>';
+        filterCards("vitalGrid");
+      }
+
+      function renderFollowups() {
+        const ordered = data.followups.slice().sort(function (a, b) { return a.date.localeCompare(b.date); });
+        $("#followupGrid").innerHTML = ordered.length ? ordered.map(function (item) {
+          const patient = patientById(item.patientId);
+          const status = item.status === "Completed" ? "Completed" : (item.date < dateOffset(0) ? "Overdue" : item.status);
+          return '<article class="followup-card"><div>' + statusBadge(status) + '</div><h3>' + escapeHtml(item.title) + '</h3><p><strong>' + escapeHtml(patient ? patient.name : "Patient") + '</strong> · ' + escapeHtml(formatDate(item.date)) + '</p><p>' + escapeHtml(item.note || "No additional notes.") + '</p>' + (item.status !== "Completed" ? '<button class="button secondary small" data-complete-followup="' + escapeHtml(item.id) + '">Mark complete</button>' : '') + '</article>';
+        }).join("") : '<div class="empty" style="grid-column:1/-1"><strong>No follow-ups scheduled</strong>Schedule a check-in to support continuity of care.</div>';
+      }
+
+      let portalPatientId = data.patients.length ? data.patients[0].id : "";
+      function renderPortal() {
+        const selector = $("#portalPatient");
+        const selected = patientById(portalPatientId);
+        if (!selected && data.patients.length) portalPatientId = data.patients[0].id;
+        selector.innerHTML = data.patients.map(function (patient) {
+          return '<option value="' + escapeHtml(patient.id) + '">' + escapeHtml(patient.name) + '</option>';
+        }).join("");
+        selector.value = portalPatientId;
+        const patient = patientById(portalPatientId);
+        if (!patient) {
+          $("#portalGreeting").textContent = "Your care, in one place";
+          $("#portalAppointments").innerHTML = '<div class="empty"><strong>No patient record available</strong>Add a sample patient to preview the portal.</div>';
+          $("#portalFollowups").innerHTML = '<div class="empty"><strong>No follow-ups to show</strong></div>';
+          $("#portalVitals").innerHTML = '<div class="empty"><strong>No readings recorded</strong></div>';
+          return;
+        }
+        $("#portalGreeting").textContent = "Your care, " + patient.name.split(/\s+/)[0];
+        const upcoming = data.appointments.filter(function (item) { return item.patientId === patient.id && item.date >= dateOffset(0) && item.status !== "Completed"; }).sort(function (a, b) { return (a.date + a.time).localeCompare(b.date + b.time); });
+        $("#portalAppointments").innerHTML = upcoming.length ? '<div class="appointment-list">' + upcoming.map(function (item) {
+          return '<div class="appointment-row"><div class="date-block"><strong>' + new Date(item.date + "T12:00:00").getDate() + '</strong><span>' + new Date(item.date + "T12:00:00").toLocaleDateString(undefined, { month: "short" }) + '</span></div><div><div class="person-name">' + escapeHtml(item.type) + '</div><div class="person-detail">' + escapeHtml(formatTime(item.time)) + ' · ' + escapeHtml(item.provider) + '</div></div>' + statusBadge(item.status) + '</div>';
+        }).join("") + '</div>' : '<div class="empty"><strong>No upcoming visits</strong>Request an appointment if you would like to plan a checkup.</div>';
+        const followups = data.followups.filter(function (item) { return item.patientId === patient.id; }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+        $("#portalFollowups").innerHTML = followups.length ? '<div class="schedule-list">' + followups.map(function (item) {
+          return '<div class="schedule-item"><div class="timeline">' + escapeHtml(formatDate(item.date, { month: "short", day: "numeric" })) + '</div><div class="timeline-card"><strong>' + escapeHtml(item.title) + '</strong><span>' + escapeHtml(item.note || "Check in with your care team.") + ' · ' + escapeHtml(item.status) + '</span></div></div>';
+        }).join("") + '</div>' : '<div class="empty"><strong>No follow-ups scheduled</strong>Your care team has no reminders to share right now.</div>';
+        const latest = data.vitals.filter(function (item) { return item.patientId === patient.id; }).sort(function (a, b) { return b.date.localeCompare(a.date); })[0];
+        $("#portalVitals").innerHTML = latest ? '<div class="vital-card"><div class="vital-label">Recorded ' + escapeHtml(formatDate(latest.date)) + '</div><div class="vital-reading"><span>Blood pressure</span><strong>' + escapeHtml(latest.bp || "—") + '</strong></div><div class="vital-reading"><span>Pulse</span><strong>' + escapeHtml(latest.pulse || "—") + ' bpm</strong></div><div class="vital-reading"><span>Temperature</span><strong>' + escapeHtml(latest.temperature || "—") + ' °C</strong></div><div class="vital-reading"><span>Weight</span><strong>' + escapeHtml(latest.weight || "—") + ' kg</strong></div></div>' : '<div class="empty"><strong>No readings recorded</strong>Ask your care team if you have questions about your records.</div>';
+      }
+
+      const facilities = [
+        { type: "Community clinic", name: "Sample Community Clinic", address: "Community care · Sample listing", detail: "Primary care and routine checkups" },
+        { type: "Medical center", name: "Example Northside Medical Center", address: "General services · Sample listing", detail: "Outpatient visits and health services" },
+        { type: "Family practice", name: "Illustrative Family Health Center", address: "Family care · Sample listing", detail: "Preventive care and family medicine" }
+      ];
+      function renderFacilities(query) {
+        const term = String(query || "").trim();
+        const list = facilities.filter(function (item) { return !term || (item.name + " " + item.type + " " + item.detail).toLowerCase().indexOf(term.toLowerCase()) >= 0; });
+        $("#facilityGrid").innerHTML = list.length ? list.map(function (item) {
+          return '<article class="facility-card"><span class="facility-type">' + escapeHtml(item.type) + '</span><h3>' + escapeHtml(item.name) + '</h3><p>' + escapeHtml(item.address) + '<br>' + escapeHtml(item.detail) + '</p><button class="button secondary small" data-facility="' + escapeHtml(item.name) + '">View contact options</button></article>';
+        }).join("") : '<div class="empty" style="grid-column:1/-1"><strong>No sample listings match</strong>Try searching by care type.</div>';
+      }
+
+      function filterTable(tableId) {
+        const input = $('.table-search[data-table="' + tableId + '"]');
+        const query = input ? input.value.toLowerCase().trim() : "";
+        const statusFilter = tableId === "appointmentsTable" ? $("#appointmentFilter").value : "all";
+        $$("#" + tableId + " tbody tr").forEach(function (row) {
+          const matchesQuery = row.textContent.toLowerCase().indexOf(query) >= 0;
+          const matchesStatus = statusFilter === "all" || row.textContent.toLowerCase().indexOf(statusFilter.toLowerCase()) >= 0;
+          row.hidden = !(matchesQuery && matchesStatus);
+        });
+      }
+      function filterCards(containerId) {
+        const input = $('.card-search[data-container="' + containerId + '"]');
+        const query = input ? input.value.toLowerCase().trim() : "";
+        $$("#" + containerId + " > article").forEach(function (card) { card.hidden = card.textContent.toLowerCase().indexOf(query) < 0; });
+      }
+      function renderAll() {
+        renderOverview();
+        renderAppointments();
+        renderPatients();
+        renderVitals();
+        renderFollowups();
+        renderFacilities();
+        renderPortal();
+      }
+
+      const pages = ["overview", "appointments", "patients", "my-care", "vitals", "followups", "nearby"];
+      function goToPage(page) {
+        if (pages.indexOf(page) === -1 || !currentRole) return;
+        const patientPages = ["my-care", "nearby"];
+        if (currentRole === "patient" && patientPages.indexOf(page) === -1 || currentRole === "provider" && page === "my-care") return;
+        $$(".page-view").forEach(function (view) { view.classList.toggle("active", view.id === "view-" + page); });
+        $$(".nav button").forEach(function (button) { button.classList.toggle("active", button.dataset.page === page); });
+        const button = $('.nav button[data-page="' + page + '"]');
+        $("#crumbCurrent").textContent = button ? button.textContent.trim() : "Overview";
+        $("#sidebar").classList.remove("open");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function setLoginRole(role) {
+        loginRole = role;
+        const isPatient = role === "patient";
+        $("#patientRoleTab").classList.toggle("active", isPatient);
+        $("#providerRoleTab").classList.toggle("active", !isPatient);
+        $("#patientRoleTab").setAttribute("aria-selected", String(isPatient));
+        $("#providerRoleTab").setAttribute("aria-selected", String(!isPatient));
+        $("#demoPatientField").hidden = !isPatient;
+        $("#loginTitle").textContent = isPatient ? "Sign in to your care" : "Provider workspace sign in";
+        $("#loginSubtitle").textContent = isPatient ? "Access your visits, readings, and follow-up plan." : "Open your clinical coordination workspace.";
+        $("#loginSubmit").textContent = isPatient ? "Continue to patient demo →" : "Continue to provider demo →";
+        $("#loginError").textContent = "";
+      }
+
+      function startDemoSession(event) {
+        event.preventDefault();
+        const email = $("#loginEmail").value.trim();
+        const password = $("#loginPassword").value;
+        if (!email || !$("#loginEmail").validity.valid || password.length < 4) {
+          $("#loginError").textContent = "Enter a valid email and a demo password of at least 4 characters.";
+          return;
+        }
+        if (loginRole === "patient" && !patientById($("#loginPatient").value)) {
+          $("#loginError").textContent = "Choose a demo patient to continue.";
+          return;
+        }
+        currentRole = loginRole;
+        if (currentRole === "patient") portalPatientId = $("#loginPatient").value;
+        const displayName = currentRole === "patient" ? patientById(portalPatientId).name : "Dr. Alex Morgan";
+        const displayInitials = initials(displayName);
+        $("#overviewGreeting").textContent = "Welcome back, " + displayName;
+        $("#topName").textContent = displayName;
+        $("#sidebarName").textContent = displayName;
+        $("#sidebarRole").textContent = currentRole === "patient" ? "Patient" : "Healthcare provider";
+        $("#topAvatar").textContent = displayInitials;
+        $("#sidebarAvatar").textContent = displayInitials;
+        $$("[data-role]").forEach(function (control) { control.hidden = control.dataset.role !== currentRole; });
+        $("#portalDemoSelection").hidden = currentRole === "patient";
+        $("#loginScreen").hidden = true;
+        $("#appShell").hidden = false;
+        renderAll();
+        goToPage(currentRole === "patient" ? "my-care" : "overview");
+        $("#loginPassword").value = "";
+        const assistantName = currentRole === "patient" ? displayName.split(/\s+/)[0] : "Alex";
+        appendAiMessage("Hi " + assistantName + "! I can help with appointments, follow-up reminders, finding hospitals, and navigating MEDIFLOW. I’m a demo workflow assistant, not a medical professional.", false);
+      }
+
+      function endDemoSession() {
+        currentRole = "";
+        waitingForHospitalLocation = false;
+        $("#aiMessages").replaceChildren();
+        $("#appShell").hidden = true;
+        $("#loginScreen").hidden = false;
+        $("#loginForm").reset();
+        $("#loginError").textContent = "";
+        setLoginRole("patient");
+        $("#aiPanel").classList.remove("open");
+        $("#aiPanel").setAttribute("aria-hidden", "true");
+        $("#aiLauncher").setAttribute("aria-expanded", "false");
+      }
+
+      const forms = {
+        appointment: {
+          title: "Book an appointment", subtitle: "Add a visit to the care team's schedule.",
+          html: function () { return '<form id="recordForm"><div class="form-grid"><div class="field full"><label for="appointmentPatient">Patient</label><select id="appointmentPatient" name="patientId" required>' + patientOptions() + '</select></div><div class="field"><label for="appointmentDate">Date</label><input id="appointmentDate" name="date" type="date" min="' + dateOffset(0) + '" required></div><div class="field"><label for="appointmentTime">Time</label><input id="appointmentTime" name="time" type="time" required></div><div class="field"><label for="appointmentProvider">Provider</label><input id="appointmentProvider" name="provider" placeholder="e.g. Dr. Elena Morris" required></div><div class="field"><label for="appointmentType">Visit type</label><select id="appointmentType" name="type"><option>General checkup</option><option>Wellness check</option><option>Follow-up</option><option>Care review</option><option>Other</option></select></div><div class="field"><label for="appointmentStatus">Status</label><select id="appointmentStatus" name="status"><option>Confirmed</option><option>Pending</option></select></div></div><div class="form-actions"><button type="button" class="button secondary" data-close>Cancel</button><button class="button" type="submit">Save appointment</button></div></form>'; }
+        },
+        patient: {
+          title: "Add a patient", subtitle: "Create a basic patient directory entry.",
+          html: function () { return '<form id="recordForm"><div class="form-grid"><div class="field full"><label for="patientName">Full name</label><input id="patientName" name="name" autocomplete="name" required></div><div class="field"><label for="patientEmail">Email</label><input id="patientEmail" name="email" type="email" autocomplete="email" required></div><div class="field"><label for="patientPhone">Phone</label><input id="patientPhone" name="phone" type="tel" autocomplete="tel"></div><div class="field"><label for="patientDob">Date of birth</label><input id="patientDob" name="dob" type="date" required></div><div class="field"><label for="patientStatus">Care status</label><select id="patientStatus" name="status"><option>Active</option><option>Follow-up</option></select></div></div><div class="form-actions"><button type="button" class="button secondary" data-close>Cancel</button><button class="button" type="submit">Add patient</button></div></form>'; }
+        },
+        vital: {
+          title: "Record vitals", subtitle: "Document readings for an existing patient. Values are not clinically interpreted.",
+          html: function () { return '<form id="recordForm"><div class="form-grid"><div class="field full"><label for="vitalPatient">Patient</label><select id="vitalPatient" name="patientId" required>' + patientOptions() + '</select></div><div class="field"><label for="vitalDate">Date recorded</label><input id="vitalDate" name="date" type="date" max="' + dateOffset(0) + '" value="' + dateOffset(0) + '" required></div><div class="field"><label for="vitalBp">Blood pressure</label><input id="vitalBp" name="bp" placeholder="e.g. 120/80" pattern="[0-9]{2,3}\\s*/\\s*[0-9]{2,3}" title="Enter as systolic/diastolic, for example 120/80"></div><div class="field"><label for="vitalPulse">Pulse (bpm)</label><input id="vitalPulse" name="pulse" type="number" min="1" max="300"></div><div class="field"><label for="vitalTemp">Temperature (°C)</label><input id="vitalTemp" name="temperature" type="number" min="20" max="50" step="0.1"></div><div class="field"><label for="vitalWeight">Weight (kg)</label><input id="vitalWeight" name="weight" type="number" min="1" max="700" step="0.1"></div><div class="field"><label for="vitalRecorder">Recorded by</label><input id="vitalRecorder" name="recordedBy" value="Jordan Davis" required></div></div><div class="form-actions"><button type="button" class="button secondary" data-close>Cancel</button><button class="button" type="submit">Save reading</button></div></form>'; }
+        },
+        request: {
+          title: "Request an appointment", subtitle: "Send a visit request to your care team. A team member can confirm the time.",
+          html: function () { return '<form id="recordForm"><div class="form-grid"><div class="field"><label for="requestDate">Preferred date</label><input id="requestDate" name="date" type="date" min="' + dateOffset(0) + '" required></div><div class="field"><label for="requestTime">Preferred time</label><input id="requestTime" name="time" type="time" required></div><div class="field full"><label for="requestType">Visit type</label><select id="requestType" name="type"><option>General checkup</option><option>Wellness check</option><option>Follow-up</option><option>Care review</option></select></div><div class="field full"><label for="requestNote">Note for your care team</label><textarea id="requestNote" name="note" placeholder="Optional"></textarea></div></div><div class="form-actions"><button type="button" class="button secondary" data-close>Cancel</button><button class="button" type="submit">Send request</button></div></form>'; }
+        },
+        followup: {
+          title: "Schedule follow-up", subtitle: "Plan the next patient check-in.",
+          html: function () { return '<form id="recordForm"><div class="form-grid"><div class="field full"><label for="followPatient">Patient</label><select id="followPatient" name="patientId" required>' + patientOptions() + '</select></div><div class="field full"><label for="followTitle">Check-in</label><input id="followTitle" name="title" placeholder="e.g. Wellness check-in" required></div><div class="field"><label for="followDate">Due date</label><input id="followDate" name="date" type="date" min="' + dateOffset(0) + '" required></div><div class="field"><label for="followStatus">Status</label><select id="followStatus" name="status"><option>Upcoming</option><option>Due</option></select></div><div class="field full"><label for="followNote">Notes for the care team</label><textarea id="followNote" name="note" placeholder="Add a reminder or next step..."></textarea></div></div><div class="form-actions"><button type="button" class="button secondary" data-close>Cancel</button><button class="button" type="submit">Schedule follow-up</button></div></form>'; }
+        }
+      };
+      function patientOptions() {
+        return '<option value="">Choose a patient</option>' + data.patients.map(function (patient) { return '<option value="' + escapeHtml(patient.id) + '">' + escapeHtml(patient.name) + '</option>'; }).join("");
+      }
+      function openModal(type) {
+        const config = forms[type];
+        if (!config) return;
+        if (!currentRole) { notify("Sign in to a demo workspace before creating records."); return; }
+        if (currentRole === "patient" && type !== "request" || currentRole === "provider" && type === "request") {
+          notify("That action is not available in this demo workspace.");
+          return;
+        }
+        if (!data.patients.length && type !== "patient") { notify("Add a patient before creating this record."); openModal("patient"); return; }
+        $("#modalTitle").textContent = config.title;
+        $("#modalSubtitle").textContent = config.subtitle;
+        $("#modalBody").innerHTML = config.html();
+        $("#modalBackdrop").classList.add("open");
+        document.body.style.overflow = "hidden";
+        const first = $("#modalBody input, #modalBody select");
+        if (first) first.focus();
+      }
+      function closeModal() {
+        $("#modalBackdrop").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      function submitForm(form) {
+        const values = Object.fromEntries(new FormData(form).entries());
+        const id = "r" + Date.now();
+        if (forms.appointment.title === $("#modalTitle").textContent) {
+          data.appointments.push(Object.assign({ id: id }, values));
+          notify("Appointment added to the schedule.");
+        } else if (forms.patient.title === $("#modalTitle").textContent) {
+          values.id = id;
+          values.lastVisit = "";
+          data.patients.push(values);
+          notify("Patient added to the directory.");
+        } else if (forms.vital.title === $("#modalTitle").textContent) {
+          data.vitals.push(Object.assign({ id: id }, values));
+          notify("Vitals recorded in the patient record.");
+        } else if (forms.request.title === $("#modalTitle").textContent) {
+          data.appointments.push({ id: id, patientId: portalPatientId, date: values.date, time: values.time, provider: "Care team", type: values.type, note: values.note, status: "Pending" });
+          notify("Appointment request sent to the care team.");
+        } else if (forms.followup.title === $("#modalTitle").textContent) {
+          data.followups.push(Object.assign({ id: id }, values));
+          notify("Follow-up scheduled.");
+        }
+        save();
+        closeModal();
+        renderAll();
+      }
+
+      let waitingForHospitalLocation = false;
+      function appendAiMessage(message, isUser, actions) {
+        const bubble = document.createElement("div");
+        bubble.className = "ai-message" + (isUser ? " user" : "");
+        bubble.textContent = message;
+        if (actions && actions.length) {
+          const actionRow = document.createElement("div");
+          actionRow.className = "ai-actions";
+          actions.forEach(function (action) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.dataset.aiAction = action.action;
+            button.dataset.aiValue = action.value || "";
+            button.textContent = action.label;
+            actionRow.appendChild(button);
+          });
+          bubble.appendChild(actionRow);
+        }
+        $("#aiMessages").appendChild(bubble);
+        $("#aiMessages").scrollTop = $("#aiMessages").scrollHeight;
+      }
+
+      function respondToAi(text) {
+        const message = text.trim();
+        const normalized = message.toLowerCase();
+        if (waitingForHospitalLocation && /^(cancel|never mind|nevermind)$/i.test(message)) {
+          waitingForHospitalLocation = false;
+          appendAiMessage("No problem. The hospital search was cancelled.", false);
+          return;
+        }
+        if (/\b(chest pain|can't breathe|cannot breathe|difficulty breathing|trouble breathing|severe bleeding|unconscious|suicid)\b/i.test(normalized)) {
+          waitingForHospitalLocation = false;
+          appendAiMessage("I can’t assess emergencies. Please contact your local emergency number or emergency services now. This assistant is not monitored and cannot contact responders.", false);
+          return;
+        }
+        if (waitingForHospitalLocation) {
+          waitingForHospitalLocation = false;
+          appendAiMessage("I can open a hospital search for " + message + " in Google Maps. Listings and availability must be verified directly.", false, [{ label: "Open hospital search ↗", action: "maps", value: message }]);
+          return;
+        }
+        if (/\b(book|booking|appointment|schedule|visit request)\b/.test(normalized)) {
+          if (!currentRole) {
+            appendAiMessage("Choose a workspace first. Patients can request a visit; healthcare providers can book a visit for a patient.", false, [{ label: "Patient sign in", action: "login-patient" }, { label: "Provider sign in", action: "login-provider" }]);
+          } else if (currentRole === "patient") {
+            appendAiMessage("I can open an appointment request for you. Review the date and visit type before submitting; the demo only saves it in this browser.", false, [{ label: "Start appointment request", action: "appointment" }]);
+          } else {
+            appendAiMessage("I can open the provider booking form. Select a patient and review the details before saving; the demo does not contact a clinic.", false, [{ label: "Book for a patient", action: "appointment" }]);
+          }
+          return;
+        }
+        if (/\b(hospital|nearby|near me|clinic|find care|find a doctor)\b/.test(normalized)) {
+          const locationMatch = normalized.match(/\b(?:in|around|near)\s+(.+)$/);
+          if (locationMatch && !/^me\b/.test(locationMatch[1])) {
+            const location = message.slice(locationMatch.index + locationMatch[0].indexOf(locationMatch[1])).trim();
+            appendAiMessage("I can search Google Maps for hospitals near " + location + ". These results are external and should be verified.", false, [{ label: "Open hospital search ↗", action: "maps", value: location }]);
+          } else {
+            waitingForHospitalLocation = true;
+            appendAiMessage("What city or ZIP code should I use? You can also type “cancel”. I’ll open an external Google Maps search; I don’t have verified facility or availability data.", false);
+          }
+          return;
+        }
+        if (/\b(follow[-\s]?ups?|check[-\s]?ins?|reminders?|care plans?)\b/.test(normalized)) {
+          if (!currentRole) {
+            appendAiMessage("Sign in to the patient or provider demo workspace to view follow-up information.", false, [{ label: "Patient sign in", action: "login-patient" }, { label: "Provider sign in", action: "login-provider" }]);
+          } else if (currentRole === "patient") {
+            const count = data.followups.filter(function (item) { return item.patientId === portalPatientId && item.status !== "Completed"; }).length;
+            appendAiMessage("Your demo care plan has " + count + (count === 1 ? " follow-up reminder. " : " follow-up reminders. ") + "Open My care to review them. This is sample browser data.", false, [{ label: "Open My care", action: "page", value: "my-care" }]);
+          } else {
+            const count = data.followups.filter(function (item) { return item.status !== "Completed"; }).length;
+            appendAiMessage("There are " + count + (count === 1 ? " open follow-up reminder" : " open follow-up reminders") + " in this demo. Review the queue before contacting a patient.", false, [{ label: "Review follow-ups", action: "page", value: "followups" }]);
+          }
+          return;
+        }
+        if (/\b(vitals?|blood pressure|temperature|pulse|symptom|diagnos|medicine|medication|treatment|medical advice)\b/.test(normalized)) {
+          appendAiMessage("I can help with records and navigation, but I can’t interpret readings, assess symptoms, recommend treatment, or provide medical advice. Please contact a qualified healthcare professional. For an emergency, contact local emergency services.", false);
+          return;
+        }
+        if (/\b(human|person|representative|support|agent)\b/.test(normalized)) {
+          appendAiMessage("This demo has no live support team or human handoff. Please contact your healthcare provider directly for care questions.", false);
+          return;
+        }
+        if (/\b(help|what can you|what do you|hello|hi|hey)\b/.test(normalized)) {
+          appendAiMessage("I’m the MEDIFLOW demo workflow assistant. I can open appointment forms, guide you to follow-ups, search hospitals on Google Maps, and explain the demo. I don’t diagnose, access live records, book external services, or connect to a human agent.", false, [{ label: "Book an appointment", action: "appointment" }, { label: "Find nearby hospitals", action: "nearby" }]);
+          return;
+        }
+        appendAiMessage("I can help with appointment workflows, follow-up reminders, finding hospitals, or navigating MEDIFLOW. What would you like to do? Please don’t share sensitive health information here.", false);
+      }
+
+      $("#loginPatient").innerHTML = data.patients.map(function (patient) {
+        return '<option value="' + escapeHtml(patient.id) + '">' + escapeHtml(patient.name) + '</option>';
+      }).join("");
+      $("#patientRoleTab").addEventListener("click", function () { setLoginRole("patient"); });
+      $("#providerRoleTab").addEventListener("click", function () { setLoginRole("provider"); });
+      $("#loginForm").addEventListener("submit", startDemoSession);
+      $("#logoutButton").addEventListener("click", endDemoSession);
+      $("#aiLauncher").addEventListener("click", function () {
+        const open = !$("#aiPanel").classList.contains("open");
+        $("#aiPanel").classList.toggle("open", open);
+        $("#aiPanel").setAttribute("aria-hidden", String(!open));
+        $("#aiLauncher").setAttribute("aria-expanded", String(open));
+        if (open && !$("#aiMessages").children.length) {
+          appendAiMessage("Hello! I can help with care-coordination tasks in this demo. You can ask about appointments, follow-ups, or nearby hospitals. I’m not a medical adviser and this chat is not connected to a live support team.", false);
+        }
+        if (open) $("#aiInput").focus();
+      });
+      $("#aiClose").addEventListener("click", function () {
+        $("#aiPanel").classList.remove("open");
+        $("#aiPanel").setAttribute("aria-hidden", "true");
+        $("#aiLauncher").setAttribute("aria-expanded", "false");
+      });
+      $("#aiForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const input = $("#aiInput");
+        const message = input.value.trim();
+        if (!message) return;
+        appendAiMessage(message, true);
+        input.value = "";
+        respondToAi(message);
+      });
+      $("#aiQuick").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-ai-prompt]");
+        if (!button) return;
+        appendAiMessage(button.dataset.aiPrompt, true);
+        respondToAi(button.dataset.aiPrompt);
+      });
+      $("#aiMessages").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-ai-action]");
+        if (!button) return;
+        const action = button.dataset.aiAction;
+        const value = button.dataset.aiValue;
+        if (action === "appointment") {
+          if (!currentRole) { respondToAi("book an appointment"); return; }
+          openModal(currentRole === "patient" ? "request" : "appointment");
+        } else if (action === "nearby") {
+          if (!currentRole) { respondToAi("find nearby hospitals"); return; }
+          goToPage("nearby");
+        } else if (action === "page") {
+          goToPage(value);
+        } else if (action === "maps" && value.trim()) {
+          window.open("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent("hospitals near " + value.trim()), "_blank", "noopener");
+        } else if (action === "login-patient" || action === "login-provider") {
+          if (currentRole) endDemoSession();
+          setLoginRole(action === "login-patient" ? "patient" : "provider");
+          $("#loginScreen").hidden = false;
+          $("#appShell").hidden = true;
+          $("#loginEmail").focus();
+        }
+      });
+
+      $$(".nav button").forEach(function (button) { button.addEventListener("click", function () { goToPage(button.dataset.page); }); });
+      $$("[data-goto]").forEach(function (button) { button.addEventListener("click", function () { goToPage(button.dataset.goto); }); });
+      $$("[data-action]").forEach(function (button) { button.addEventListener("click", function () { openModal(button.dataset.action); }); });
+      $("#mobileMenu").addEventListener("click", function () { $("#sidebar").classList.toggle("open"); });
+      $("#closeModal").addEventListener("click", closeModal);
+      $("#modalBackdrop").addEventListener("click", function (event) { if (event.target === $("#modalBackdrop")) closeModal(); });
+      document.addEventListener("keydown", function (event) { if (event.key === "Escape") closeModal(); });
+      $("#modalBody").addEventListener("click", function (event) { if (event.target.closest("[data-close]")) closeModal(); });
+      $("#modalBody").addEventListener("submit", function (event) { if (event.target.id === "recordForm") { event.preventDefault(); if (event.target.reportValidity()) submitForm(event.target); } });
+      $$(".table-search").forEach(function (input) { input.addEventListener("input", function () { filterTable(input.dataset.table); }); });
+      $("#appointmentFilter").addEventListener("change", function () { filterTable("appointmentsTable"); });
+      $$(".card-search").forEach(function (input) { input.addEventListener("input", function () { filterCards(input.dataset.container); }); });
+      $("#followupGrid").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-complete-followup]");
+        if (!button) return;
+        const item = data.followups.find(function (followup) { return followup.id === button.dataset.completeFollowup; });
+        if (item) { item.status = "Completed"; save(); renderAll(); notify("Follow-up marked complete."); }
+      });
+      $("#portalPatient").addEventListener("change", function () { portalPatientId = $("#portalPatient").value; renderPortal(); });
+      $("#findCareButton").addEventListener("click", function () {
+        const location = $("#locationSearch").value.trim();
+        if (!location) { notify("Enter a city or ZIP code to search for hospitals."); $("#locationSearch").focus(); return; }
+        window.open("https://www.google.com/maps/search/" + encodeURIComponent("hospitals near " + location), "_blank", "noopener");
+      });
+      $("#locationSearch").addEventListener("keydown", function (event) { if (event.key === "Enter") $("#findCareButton").click(); });
+      $("#locationButton").addEventListener("click", function () {
+        if ($("#locationButton").dataset.mapUrl) {
+          window.open($("#locationButton").dataset.mapUrl, "_blank", "noopener");
+          return;
+        }
+        if (!navigator.geolocation) { notify("Location access is not available in this browser."); return; }
+        $("#locationButton").disabled = true;
+        navigator.geolocation.getCurrentPosition(function (position) {
+          $("#locationButton").disabled = false;
+          const latitude = position.coords.latitude.toFixed(5);
+          const longitude = position.coords.longitude.toFixed(5);
+          $("#locationButton").dataset.mapUrl = "https://www.google.com/maps/search/hospitals/@" + latitude + "," + longitude + ",13z";
+          $("#locationButton").textContent = "Open hospitals on Maps ↗";
+          notify("Location received. Select the button again to view nearby hospitals on Maps.");
+        }, function () {
+          $("#locationButton").disabled = false;
+          notify("Location was not shared. You can search by city or ZIP instead.");
+        }, { timeout: 10000, maximumAge: 60000 });
+      });
+      $("#facilityGrid").addEventListener("click", function (event) {
+        const button = event.target.closest("[data-facility]");
+        if (button) notify("Sample listing only. Verify provider contact details independently.");
+      });
+      $("#notificationButton").addEventListener("click", function () { notify("You're all caught up on notifications."); });
+      $("#globalSearch").addEventListener("keydown", function (event) {
+        if (event.key !== "Enter") return;
+        const query = event.target.value.trim();
+        if (!query) return;
+        goToPage("patients");
+        const field = $('.table-search[data-table="patientsTable"]');
+        field.value = query;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      });
+      $("#todayLabel").textContent = today.toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" }).toUpperCase();
+      renderAll();
+      if (storageWarning) notify(storageWarning);
+    }());
+  </script>
+</body>
+</html>
